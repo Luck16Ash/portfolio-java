@@ -1,0 +1,16 @@
+import java.io.*;
+import java.util.*;
+public class Main {
+    static final Scanner sc=new Scanner(System.in);static final String FILE="jogo-memoria.dat";
+    static Map<String,List<String>> colecoes=new LinkedHashMap<>();static Estado estado;
+    static class Estado implements Serializable {String nome;List<String> cartas;boolean[] removidas;int jogadas,acertos;Estado(String n,List<String> c){nome=n;cartas=new ArrayList<>(c);Collections.shuffle(cartas);removidas=new boolean[c.size()];}}
+    public static void main(String[] args){carregar();while(true){System.out.println("\n1-Criar coleção 2-Iniciar jogo 3-Continuar jogo 0-Sair");int op=ler("Opção: ");switch(op){case 1->criar();case 2->iniciar();case 3->jogar();case 0->{salvar();return;}default->System.out.println("Inválido.");}}}
+    static int ler(String p){System.out.print(p);return Integer.parseInt(sc.nextLine());}
+    static void criar(){System.out.print("Nome da coleção: ");String n=sc.nextLine();int qtd=ler("Quantidade de cartas (mínimo 10): ");if(qtd<10){System.out.println("Mínimo de 10.");return;}List<String> c=new ArrayList<>();for(int i=0;i<qtd;i++){System.out.print("Conteúdo da carta "+(i+1)+": ");c.add(sc.nextLine());}colecoes.put(n,c);salvar();}
+    static void iniciar(){if(colecoes.isEmpty()){System.out.println("Crie uma coleção primeiro.");return;}int i=0;for(String n:colecoes.keySet())System.out.println((++i)+"-"+n);int escolha=ler("Coleção: ")-1;if(escolha<0||escolha>=colecoes.size())return;String nome=new ArrayList<>(colecoes.keySet()).get(escolha);estado=new Estado(nome,colecoes.get(nome));salvar();jogar();}
+    static void jogar(){if(estado==null){System.out.println("Não há jogo pausado.");return;}while(true){mostrar();if(fim()){System.out.printf("Concluído em %d jogadas. Precisão: %.1f%%%n",estado.jogadas,100.0*estado.acertos/Math.max(1,estado.jogadas));estado=null;salvar();return;}System.out.println("1-Virar duas cartas 2-Pausar");int op=ler("Opção: ");if(op==2){salvar();return;}int a=ler("Primeira posição (1..N): ")-1,b=ler("Segunda posição: ")-1;if(a<0||b<0||a>=estado.cartas.size()||b>=estado.cartas.size()||a==b||estado.removidas[a]||estado.removidas[b]){System.out.println("Posições inválidas.");continue;}estado.jogadas++;if(estado.cartas.get(a).equals(estado.cartas.get(b))){estado.removidas[a]=estado.removidas[b]=true;estado.acertos++;System.out.println("Par encontrado!");}else System.out.println("Não combinam: "+estado.cartas.get(a)+" / "+estado.cartas.get(b));salvar();}}
+    static void mostrar(){for(int i=0;i<estado.cartas.size();i++)System.out.print((i+1)+":"+(estado.removidas[i]?"[ ]":"[?]")+" ");System.out.println();}
+    static boolean fim(){for(boolean b:estado.removidas)if(!b)return false;return true;}
+    @SuppressWarnings("unchecked") static void carregar(){try(ObjectInputStream in=new ObjectInputStream(new FileInputStream(FILE))){colecoes=(Map<String,List<String>>)in.readObject();estado=(Estado)in.readObject();}catch(Exception ignored){}}
+    static void salvar(){try(ObjectOutputStream out=new ObjectOutputStream(new FileOutputStream(FILE))){out.writeObject(colecoes);out.writeObject(estado);}catch(IOException e){System.out.println("Falha ao salvar: "+e.getMessage());}}
+}
