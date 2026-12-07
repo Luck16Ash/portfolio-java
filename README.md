@@ -163,12 +163,12 @@ O repositório será atualizado continuamente conforme a conclusão de módulos,
 - [x] Estruturas condicionais e de repetição.
 - [ ] Métodos e modularização.
 - [ ] Arrays e matrizes.
-- [ ] Programação orientada a objetos.
+- [x] Programação orientada a objetos.
 - [ ] Collections e Generics.
 - [ ] Tratamento de exceções.
 - [ ] Manipulação de arquivos.
 - [ ] Integração com bancos de dados.
-- [ ] Desenvolvimento de projetos práticos.
+- [x] Desenvolvimento de projetos práticos.
 
 ## 📌 Observações
 
